@@ -1,0 +1,14 @@
+{% extends 'blog/base.html' %}
+
+{% block content %}
+<section class="blog-list px-3 py-5 p-md-5">
+    <div class="container single-col-max-width" style="max-width: 450px;">
+        <h2 class="mb-4">Вход в систему</h2>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn btn-primary">Войти</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

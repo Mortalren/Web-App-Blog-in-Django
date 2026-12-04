@@ -1,13 +1,57 @@
 {% extends 'blog/base.html' %}
 
 {% block content %}
-    <div class="post">
-        {% if post.published_date %}
-            <div class="date">
-                {{ post.published_date }}
+<article class="blog-post px-3 py-5 p-md-5">
+    <div class="container single-col-max-width">
+        <header class="blog-post-header">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                <h2 class="title mb-2">{{ post.title }}</h2>
+                {% if user.is_authenticated %}
+                    <div class="d-flex gap-2">
+                        <a class="btn btn-sm btn-outline-secondary" href="{% url 'post_edit' pk=post.pk %}">Редактировать</a>
+                        <a class="btn btn-sm btn-outline-danger" href="{% url 'post_remove' pk=post.pk %}">Удалить</a>
+                    </div>
+                {% endif %}
             </div>
-        {% endif %}
-        <h1>{{ post.title }}</h1>
-        <p>{{ post.text|linebreaksbr }}</p>
+            <div class="meta mb-3">
+                <span class="date">Опубликовано {{ post.published_date|date:"d.m.Y H:i" }}</span>
+                <span class="time">Автор: {{ post.author }}</span>
+                <span class="comment">Просмотров: {{ post.views }} &bull; Комментариев: {{ post.comments.count }}</span>
+            </div>
+        </header>
+
+        <div class="blog-post-body">
+            <p>{{ post.text|linebreaksbr }}</p>
+        </div>
+
+        <form action="{% url 'post_like' pk=post.pk %}" method="post" class="my-4">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm {% if liked %}btn-danger{% else %}btn-outline-danger{% endif %}">
+                Нравится ({{ post.total_likes }})
+            </button>
+        </form>
+
+        <hr class="my-4">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="m-0">Комментарии ({{ post.comments.count }})</h4>
+            <a class="btn btn-sm btn-primary" href="{% url 'add_comment_to_post' pk=post.pk %}">Добавить комментарий</a>
+        </div>
+
+        {% for comment in post.comments.all %}
+            <div class="mb-3 pb-3 border-bottom">
+                <div class="d-flex justify-content-between small mb-1">
+                    <strong>{{ comment.author }}</strong>
+                    <span class="text-muted">{{ comment.created_date|date:"d.m.Y H:i" }}</span>
+                </div>
+                <p class="mb-1">{{ comment.text|linebreaksbr }}</p>
+                {% if user.is_authenticated %}
+                    <a class="text-danger small text-decoration-none" href="{% url 'comment_remove' pk=comment.pk %}">Удалить</a>
+                {% endif %}
+            </div>
+        {% empty %}
+            <p class="text-muted">Комментариев пока нет.</p>
+        {% endfor %}
     </div>
+</article>
 {% endblock %}

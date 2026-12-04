@@ -1,27 +1,111 @@
 {% load static %}
 <!DOCTYPE html>
-<html>
+<html lang="ru">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Django Girls blog</title>
-    <link rel="stylesheet" href="https://yastatic.net">
-    <link href="https://googleapis.com" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/blog.css' %}">
+    <style>
+        [data-bs-theme="dark"] body,
+        [data-bs-theme="dark"] .main-wrapper { background-color: #121212 !important; color: #e5e5e5 !important; }
+        [data-bs-theme="dark"] .theme-bg-light { background-color: #1e1e1e !important; }
+        [data-bs-theme="dark"] .header { background-color: #2c2416 !important; }
+        [data-bs-theme="dark"] h1, [data-bs-theme="dark"] h2, [data-bs-theme="dark"] h3,
+        [data-bs-theme="dark"] .blog-list .item .title a { color: #f3f4f6 !important; }
+        [data-bs-theme="dark"] .form-control { background-color: #1e1e1e; color: #fff; border-color: #444; }
+        form p label { display: block; font-weight: 600; margin-bottom: 4px; }
+        form p input, form p textarea, form p select {
+            width: 100%; padding: 8px 12px; border-radius: 5px;
+            border: 1px solid #c2c2c2; margin-bottom: 12px;
+        }
+        .post-thumb-box {
+            width: 110px; height: 110px; background: #EEA73B; color: #fff;
+            font-size: 28px; font-weight: bold; display: flex;
+            align-items: center; justify-content: center; border-radius: 4px;
+        }
+    </style>
 </head>
 <body>
-    <div class="page-header">
-        {% if user.is_authenticated %}
-            <a href="{% url 'post_new' %}" class="top-menu">+</a>
-        {% endif %}
-        <h1><a href="/">Django Girls Blog</a></h1>
-    </div>
 
-    <div class="content container">
-        <div class="row">
-            <div class="col-md-8">
-                {% block content %}
-                {% endblock %}
+<header class="header text-center">
+    <h1 class="blog-name pt-lg-4 mb-0">
+        <a class="no-text-decoration" href="{% url 'post_list' %}">Django Girls blog</a>
+    </h1>
+
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div id="navigation" class="collapse navbar-collapse flex-column show">
+            <div class="profile-section pt-3 pt-lg-0">
+                <img class="profile-image mb-3 rounded-circle mx-auto" src="{% static 'images/profile.png' %}" onerror="this.style.display='none'" alt="avatar">
+                <div class="bio mb-3">
+                    Привет! Это мой блог. Здесь я публикую заметки о себе.
+                </div>
+                <hr>
+            </div>
+
+            <ul class="navbar-nav flex-column text-start">
+                <li class="nav-item">
+                    <a class="nav-link active" href="{% url 'post_list' %}">Домашняя страница</a>
+                </li>
+                {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'post_new' %}">Добавить пост</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin/">Админ-панель БД</a>
+                    </li>
+                    <li class="nav-item">
+                        <form action="{% url 'logout' %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="nav-link btn btn-link text-start w-100 p-0 py-2">Выйти ({{ user.username }})</button>
+                        </form>
+                    </li>
+                {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'login' %}">Войти</a>
+                    </li>
+                {% endif %}
+                <li class="nav-item">
+                    <button id="theme-toggle" class="nav-link btn btn-link text-start w-100 p-0 py-2">&#x2600;&#xFE0F; Светлая тема</button>
+                </li>
+            </ul>
+
+            <div class="my-2 my-md-3">
+                {% if user.is_authenticated %}
+                    <a class="btn btn-primary" href="{% url 'post_new' %}">+ Новый пост</a>
+                {% else %}
+                    <a class="btn btn-primary" href="{% url 'login' %}">Авторизация</a>
+                {% endif %}
             </div>
         </div>
-    </div>
+    </nav>
+</header>
+
+<div class="main-wrapper">
+    {% block content %}{% endblock %}
+
+    <footer class="footer text-center py-2 theme-bg-dark mt-5">
+        <small class="copyright">Designed with love by <a href="https://3rdwavemedia.com" target="_blank">Xiaoying Riley</a> for developers</small>
+    </footer>
+</div>
+
+<script>
+    const html = document.documentElement;
+    const toggleBtn = document.getElementById('theme-toggle');
+
+    function applyTheme(theme) {
+        html.setAttribute('data-bs-theme', theme);
+        localStorage.setItem('theme', theme);
+        toggleBtn.textContent = theme === 'dark' ? '\u2600\uFE0F Светлая тема' : '\u{1F319} Тёмная тема';
+    }
+
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    applyTheme(savedTheme);
+
+    toggleBtn.addEventListener('click', () => {
+        const nextTheme = html.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+        applyTheme(nextTheme);
+    });
+</script>
 </body>
 </html>
