@@ -1,1 +1,0 @@
-# Web-App-Blog-in-Django
