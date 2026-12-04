@@ -7,12 +7,25 @@
     <title>Django Girls blog</title>
     <link rel="stylesheet" href="{% static 'css/blog.css' %}">
     <style>
+        .brand-logo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid rgba(255, 255, 255, 0.45);
+            margin-top: 15px;
+            margin-bottom: 12px;
+        }
         [data-bs-theme="dark"] body,
         [data-bs-theme="dark"] .main-wrapper { background-color: #121212 !important; color: #e5e5e5 !important; }
         [data-bs-theme="dark"] .theme-bg-light { background-color: #1e1e1e !important; }
-        [data-bs-theme="dark"] .header { background-color: #2c2416 !important; }
+        [data-bs-theme="dark"] .header { background-color: #2d3748 !important; }
         [data-bs-theme="dark"] h1, [data-bs-theme="dark"] h2, [data-bs-theme="dark"] h3,
         [data-bs-theme="dark"] .blog-list .item .title a { color: #f3f4f6 !important; }
+        [data-bs-theme="dark"] .btn-primary { background-color: #3b82f6 !important; border-color: #3b82f6 !important; color: #ffffff !important; }
+        [data-bs-theme="dark"] .btn-primary:hover { background-color: #2563eb !important; }
+        [data-bs-theme="dark"] .post-thumb-box { background-color: #2d3748 !important; color: #60a5fa !important; border: 1px solid #374151; }
+        [data-bs-theme="dark"] a.text-link { color: #60a5fa !important; }
         [data-bs-theme="dark"] .form-control { background-color: #1e1e1e; color: #fff; border-color: #444; }
         form p label { display: block; font-weight: 600; margin-bottom: 4px; }
         form p input, form p textarea, form p select {
@@ -30,7 +43,11 @@
 
 <header class="header text-center">
     <h1 class="blog-name pt-lg-4 mb-0">
-        <a class="no-text-decoration" href="{% url 'post_list' %}">Django Girls blog</a>
+        <a class="no-text-decoration" href="{% url 'post_list' %}">
+            <img class="brand-logo" src="{% static 'images/logo.png' %}"
+             onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23333%22/><text x=%2250%25%22 y=%2255%25%22 font-size=%2245%22 text-anchor=%22middle%22 fill=%22%23fff%22 font-family=%22sans-serif%22>DB</text></svg>';"
+             alt="Logo">
+        </a>
     </h1>
 
     <nav class="navbar navbar-expand-lg navbar-dark">
@@ -49,9 +66,6 @@
                 </li>
                 {% if user.is_authenticated %}
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'post_new' %}">Добавить пост</a>
-                    </li>
-                    <li class="nav-item">
                         <a class="nav-link" href="/admin/">Админ-панель БД</a>
                     </li>
                     <li class="nav-item">
@@ -61,9 +75,6 @@
                         </form>
                     </li>
                 {% else %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'login' %}">Войти</a>
-                    </li>
                 {% endif %}
                 <li class="nav-item">
                     <button id="theme-toggle" class="nav-link btn btn-link text-start w-100 p-0 py-2">&#x2600;&#xFE0F; Светлая тема</button>
